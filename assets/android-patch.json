@@ -1,22 +1,22 @@
 {
  "bases": {
   "76154dac-afcf-4f3a-052d-f02f05b303ca": {
-   "patch": 2,
-   "url": "https://www.heartwoodonlineforever.com/assets/hwo-patch-76154dac-2.zip",
-   "size": 662222,
-   "sha256": "32af695cf419319e605dc34056c14c480d35cad06e43a6153d68ef149f7f4929"
+   "patch": 4,
+   "url": "https://www.heartwoodonlineforever.com/assets/hwo-patch-76154dac-4.zip",
+   "size": 665214,
+   "sha256": "f02cea69823c9795b93e916bcf02446e9b6af643d17ec7d1f8a68ed9ba7a7779"
   },
   "d9020819-0fb5-aed2-3412-c82c59496162": {
-   "patch": 1,
-   "url": "https://www.heartwoodonlineforever.com/assets/hwo-patch-d9020819-1.zip",
-   "size": 2483250,
-   "sha256": "4780790d42361429c784f8daa1745009a1f121cae1daad3afda9d39bc744661f"
+   "patch": 2,
+   "url": "https://www.heartwoodonlineforever.com/assets/hwo-patch-d9020819-2.zip",
+   "size": 2483394,
+   "sha256": "db6bb11d6aa2c42b16d03d0c6a74a4354ed195beb13b32029683e6d20f999c8e"
   },
   "b93ea42f-bd52-f983-b3c5-94aae1800fbf": {
-   "patch": 2,
-   "url": "https://www.heartwoodonlineforever.com/assets/hwo-patch-b93ea42f-2.zip",
-   "size": 19550,
-   "sha256": "1c01a799e79b2144621d3fa15c208197d1f57f774206c11d2f2748bbe2123f1b"
+   "patch": 3,
+   "url": "https://www.heartwoodonlineforever.com/assets/hwo-patch-b93ea42f-3.zip",
+   "size": 22514,
+   "sha256": "8769c3372929bb72d68dd251a39ca71e147fc41ab99741003cee7e9c2c2006a0"
   }
  }
 }
