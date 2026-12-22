@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../assets/i18n.js?v=2"></script>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<title>Heartwood Online Forever sign in</title>
+<style>
+  :root { --bg: #07170f; --panel: #143324; --ink: #efe9d8; --muted: #b7c2b4; --gold: #e2b64a; --green: #4fc46d; --red: #ff9c8a; --line: rgba(226,182,74,.28); }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--ink);
+         font: 16px/1.4 "Segoe UI", system-ui, sans-serif; background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(79,196,109,.14), transparent 60%); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 28px 30px; width: min(380px, 92vw); box-shadow: 0 10px 40px #0008; }
+  h1 { margin: 0 0 4px; font-size: 24px; color: var(--gold); }
+  p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; }
+  button { width: 100%; margin-top: 14px; padding: 11px; border: 0; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .primary { background: var(--green); color: #102; }
+  .primary[disabled] { opacity: .6; cursor: progress; }
+  .secondary { background: transparent; color: var(--muted); text-decoration: underline; margin-top: 6px; font-weight: 400; }
+  .msg { min-height: 20px; margin-top: 12px; font-size: 14px; }
+  .err { color: var(--red); } .ok { color: var(--green); }
+  .sep { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 18px 0 8px; }
+  .sep::before, .sep::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  #google { display: flex; justify-content: center; }
+  #captcha { margin-top: 14px; display: flex; justify-content: center; min-height: 65px; }
+  [hidden] { display: none !important; }      /* label { display: block } and #captcha { display: flex } used to beat the hidden attribute */
+  .hp { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  #code, #resetCode { letter-spacing: 6px; font-size: 22px; text-align: center; }
+  .done { text-align: center; }
+  .done h1 { color: var(--green); }
+  a { color: var(--gold); }
+  a.button { display: block; margin-top: 14px; padding: 11px; border-radius: 6px; font-size: 16px; font-weight: 600; text-decoration: none; text-align: center; }
+  .keep { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; cursor: pointer; }
+  .keep input { width: auto; margin: 0; }
+  #rememberedText { font-size: 16px; color: var(--ink); margin: 14px 0 4px; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1>Heartwood Online Forever</h1>
+  <p id="intro">Sign in to play.</p>
+  <div id="remembered" hidden>
+    <p id="rememberedText"></p>
+    <button class="secondary" id="switchBtn" type="button">Use a different account</button>
+  </div>
+  <form id="form" autocomplete="on">
+    <label for="email">Email</label>
+    <input id="email" type="email" required autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" type="password" required minlength="8" autocomplete="current-password">
+    <label for="password2" id="password2Label" hidden>Confirm password</label>
+    <input id="password2" type="password" minlength="8" autocomplete="new-password" hidden>
+    <p id="registerNote" hidden>At least 8 characters. We will email you a 6-digit code to confirm the address before the account can play.</p>
+    <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div id="captcha" hidden></div>
+    <label class="keep" for="keep"><input id="keep" type="checkbox" checked> Keep me signed in on this device</label>
+    <button class="primary" id="submit" type="submit">Sign in</button>
+    <button class="secondary" id="forgot" type="button">Forgot your password?</button>
+    <button class="secondary" id="toggle" type="button">New here? Create an account</button>
+  </form>
+  <form id="forgotForm" hidden>
+    <p>Enter the email address of your account. We will send it a 6-digit code to set a new password.</p>
+    <label for="forgotEmail">Email</label>
+    <input id="forgotEmail" type="email" required autocomplete="username">
+    <button class="primary" id="forgotBtn" type="submit">Email me a reset code</button>
+    <button class="secondary" id="forgotBack" type="button">Back to sign in</button>
+  </form>
+  <form id="resetForm" hidden>
+    <p id="resetIntro"></p>
+    <label for="resetCode">Reset code</label>
+    <input id="resetCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="000000">
+    <label for="resetPassword">New password</label>
+    <input id="resetPassword" type="password" required minlength="8" autocomplete="new-password">
+    <label for="resetPassword2">Confirm new password</label>
+    <input id="resetPassword2" type="password" required minlength="8" autocomplete="new-password">
+    <button class="primary" id="resetBtn" type="submit">Set new password</button>
+    <button class="secondary" id="resetResend" type="button">Send a new code</button>
+    <button class="secondary" id="resetBack" type="button">Back to sign in</button>
+  </form>
+  <form id="verifyForm" hidden>
+    <p id="verifyIntro"></p>
+    <label for="code">Verification code</label>
+    <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="000000">
+    <button class="primary" id="verifyBtn" type="submit">Verify</button>
+    <button class="secondary" id="resend" type="button">Send a new code</button>
+    <button class="secondary" id="back" type="button">Back</button>
+  </form>
+  <div class="msg" id="msg"></div>
+  <div id="googleWrap" hidden>
+    <div class="sep">or</div>
+    <div id="google"></div>
+  </div>
+</div>
+<script>window.HW && HW.apply()</script>
+<script src="../assets/config.js"></script>
+<script>
+// The game's title screen opens this page with ?provider=GOOGLE&platform=WINDOWS&port=N (the game listens on that
+// local port); the page signs the player in through the game server's API (assets/config.js names the server) and
+// hands the token to the game over ws://localhost:N. Same flow and same API as the server's own sign-in page.
+const api = (window.HEARTWOOD_API || "").replace(/\/+$/, "");
+const T = (window.HW && HW.t) || ((s, ...a) => s.replace(/\{(\d+)\}/g, (m, n) => a[n]));
+const q = new URLSearchParams(location.search);
+const port = q.get("port"), platform = q.get("platform") || "", provider = (q.get("provider") || "").toUpperCase();
+let mode = "login", captcha = null, widget = null, pendingEmail = "";
+const $ = id => document.getElementById(id);
+if (!port) $("intro").innerHTML = T("Open this page from the game's title screen (the game passes its port here). You can still create an account now, or on the <1>register page</1>.").replace("<1>", '<a href="../register.html">').replace("</1>", "</a>");
+
+// Android: the game is a plain APK with no launcher to update it, so it tells this page its build number (v=, one
+// base-36 character, written into the sign-in address by tools/android/build_apk.py --build) and assets/android.json
+// names the newest build and where its APK is. An older game (or one from before the number existed) is shown the
+// download instead of the sign-in. If the file cannot be read the sign-in goes ahead.
+const android = platform.toUpperCase() === "ANDROID";
+// Brings the game back to the front after the hand-over: the game's own deep link (its manifest's unitydl filter).
+const RETURN_TO_GAME = "intent://www.heartwoodonline.com/testbutton#Intent;scheme=unitydl;package=com.hwoforever.heartwoodgame;end";
+let mustUpdate = false;
+const updateGate = !android ? Promise.resolve(false) :
+  fetch("../assets/android.json", { cache: "no-store" }).then(r => r.json()).then(a => {
+    const have = parseInt(q.get("v") || "0", 36) || 0;
+    if (!(Number(a.build) > have) || !/^https:\/\//.test(a.apk || "")) return false;
+    mustUpdate = true; clearTimeout(autoTimer);
+    $("card").className = "card done";
+    $("card").innerHTML = '<h1>' + T("Update needed") + '</h1><p id="apkText">' +
+      T("A newer version of Heartwood Online Forever for Android is out. Download it, open the file and tap <b>Update</b>. Your account and characters stay as they are.") + '</p>' +
+      '<a class="button primary" id="apk">' + T("Download the update") + '</a><p>' + T("Then open the game and sign in again.") + '</p>';
+    $("apk").href = a.apk;
+    // The download starts by itself, once per build: the game opens this page again at every sign-in attempt, and a
+    // second automatic start would only pile up copies of the same file (the button stays for that case). A browser
+    // that refuses a download nobody tapped for leaves the page as it is, with the button.
+    const key = "hwo-apk-started", started = (() => { try { return localStorage.getItem(key); } catch (e) { return null; } })();
+    if (started !== String(a.build)) setTimeout(() => {
+      try { localStorage.setItem(key, String(a.build)); } catch (e) {}
+      $("apkText").innerHTML = T("A newer version of Heartwood Online Forever for Android is out and <b>its download has started</b>. When it finishes, open the file and tap <b>Update</b>. Your account and characters stay as they are.");
+      $("apk").textContent = T("Download again");
+      location.href = a.apk;
+    }, 800);
+    return true;
+  }).catch(() => false);
+
+function say(text, cls) { $("msg").className = "msg" + (cls ? " " + cls : ""); $("msg").textContent = text; }
+async function post(path, body) {
+  const r = await fetch(api + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+// Captcha (hCaptcha or Cloudflare Turnstile, whichever the server configured): shown only while creating an account.
+function captchaApi() { return captcha ? window[captcha.provider === "hcaptcha" ? "hcaptcha" : "turnstile"] : null; }
+function showCaptcha(show) {
+  $("captcha").hidden = !show;
+  const lib = captchaApi();
+  if (show && lib && widget === null)
+    widget = captcha.provider === "hcaptcha" ? lib.render("captcha", { sitekey: captcha.site_key, theme: "dark" })
+                                             : lib.render("#captcha", { sitekey: captcha.site_key, theme: "dark" });
+}
+function captchaToken() { const lib = captchaApi(); return lib && widget !== null ? (lib.getResponse(widget) || "") : ""; }
+function captchaReset() { const lib = captchaApi(); if (lib && widget !== null) lib.reset(widget); }
+window.captchaReady = () => { if (mode === "register") showCaptcha(true); };
+
+$("toggle").onclick = () => {
+  mode = mode === "login" ? "register" : "login";
+  $("submit").textContent = mode === "login" ? T("Sign in") : T("Create account");
+  $("toggle").textContent = mode === "login" ? T("New here? Create an account") : T("Have an account? Sign in");
+  $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
+  for (const id of ["password2Label", "password2", "registerNote"]) $(id).hidden = mode === "login";
+  $("forgot").hidden = mode !== "login";                                   // only on the sign-in form
+  $("password2").required = mode === "register"; if (mode === "login") $("password2").value = "";
+  showCaptcha(mode === "register"); say("");
+};
+
+$("form").onsubmit = async e => {
+  e.preventDefault(); say("…");
+  if (mode === "register" && $("password").value !== $("password2").value) { say(T("The passwords do not match."), "err"); $("password2").focus(); return; }
+  $("submit").disabled = true;
+  try {
+    const body = { email: $("email").value, password: $("password").value, website: $("website").value, remember: $("keep").checked };
+    if (mode === "register") body.captcha = captchaToken();
+    const j = await post("/api/" + mode, body);
+    if (j.error) { say(T(j.error), "err"); if (mode === "register") captchaReset(); return; }
+    if (j.pending) { startVerify(j.email); return; }
+    keepOrForget(j, body.email);
+    deliver(j.token, T("Signed in."));
+  } catch (err) { say(T("Could not reach the game server: {0}", err), "err"); }
+  finally { const b = $("submit"); if (b) b.disabled = false; }   // deliver() replaces the card, the button with it
+};
+
+function startVerify(email) {
+  pendingEmail = email; $("form").hidden = true; $("googleWrap").hidden = true; $("verifyForm").hidden = false;
+  $("verifyIntro").textContent = T("We emailed a 6-digit code to {0}. Enter it below within 15 minutes (check the spam folder too).", email);
+  $("code").value = ""; $("code").focus(); say("");
+}
+$("verifyForm").onsubmit = async e => {
+  e.preventDefault(); say("…"); $("verifyBtn").disabled = true;
+  try {
+    const j = await post("/api/verify", { email: pendingEmail, code: $("code").value, remember: $("keep").checked });
+    if (j.error) { say(T(j.error), "err"); return; }
+    // A server that answers the code with {ok} and no token (it did so for pages on another site, until 2026-11-12):
+    // the account is verified now, so sign in with the password still in the form to get the token.
+    let token = j.token, answer = j;
+    if (!token) {
+      const k = await post("/api/login", { email: pendingEmail, password: $("password").value, remember: $("keep").checked });
+      token = k.token; answer = k;
+      if (!token) { $("back").onclick(); say(T(k.error || "Your account is verified. Sign in with your email and password."), k.error ? "err" : "ok"); return; }
+    }
+    keepOrForget(answer, pendingEmail);
+    deliver(token, T("Account verified."));
+  } catch (err) { say(T("Could not reach the game server: {0}", err), "err"); }
+  finally { const b = $("verifyBtn"); if (b) b.disabled = false; }
+};
+$("resend").onclick = async () => {
+  say("…");
+  try { const j = await post("/api/resend", { email: pendingEmail }); say(T(j.error || "A new code is on its way."), j.error ? "err" : "ok"); }
+  catch (err) { say(T("Could not reach the game server: {0}", err), "err"); }
+};
+$("back").onclick = () => { $("verifyForm").hidden = true; $("form").hidden = false; $("googleWrap").hidden = !googleShown; say(""); };
+
+// Forgot password: the address -> a 6-digit code by mail (POST /api/forgot answers the same whether or not the address
+// has an account) -> the code and a new password (POST /api/reset), which also signs the player in.
+let resetEmail = "";
+function showOnly(id) { for (const f of ["form", "verifyForm", "forgotForm", "resetForm"]) $(f).hidden = f !== id; $("googleWrap").hidden = id !== "form" || !googleShown; }
+$("forgot").onclick = () => { showOnly("forgotForm"); $("forgotEmail").value = $("email").value; $("forgotEmail").focus(); say(""); };
+$("forgotBack").onclick = $("resetBack").onclick = () => { showOnly("form"); say(""); };
+async function askReset(email) {
+  const j = await post("/api/forgot", { email: email });
+  if (j.error) { say(T(j.error), "err"); return false; }
+  resetEmail = email.trim().toLowerCase();
+  $("resetIntro").textContent = T("If {0} has an account, a 6-digit code is on its way to it. Enter it below within 15 minutes (check the spam folder too).", resetEmail);
+  return true;
+}
+$("forgotForm").onsubmit = async e => {
+  e.preventDefault(); say("…"); $("forgotBtn").disabled = true;
+  try { if (await askReset($("forgotEmail").value)) { showOnly("resetForm"); $("resetCode").value = ""; $("resetPassword").value = ""; $("resetPassword2").value = ""; $("resetCode").focus(); say(""); } }
+  catch (err) { say(T("Could not reach the game server: {0}", err), "err"); }
+  finally { $("forgotBtn").disabled = false; }
+};
+$("resetResend").onclick = async () => {
+  say("…");
+  try { if (await askReset(resetEmail)) say(T("If a minute has passed since the last one, a new code is on its way."), "ok"); }
+  catch (err) { say(T("Could not reach the game server: {0}", err), "err"); }
+};
+$("resetForm").onsubmit = async e => {
+  e.preventDefault();
+  if ($("resetPassword").value !== $("resetPassword2").value) { say(T("The passwords do not match."), "err"); $("resetPassword2").focus(); return; }
+  say("…"); $("resetBtn").disabled = true;
+  try {
+    const j = await post("/api/reset", { email: resetEmail, code: $("resetCode").value, password: $("resetPassword").value, remember: $("keep").checked });
+    if (j.error) { say(T(j.error), "err"); return; }
+    keepOrForget(j, resetEmail);
+    if (port) { deliver(j.token, T("Password changed.")); return; }
+    showOnly("form"); $("email").value = resetEmail; $("password").value = ""; say(T("Password changed. Press Play on the game's title screen to sign in."), "ok");
+  } catch (err) { say(T("Could not reach the game server: {0}", err), "err"); }
+  finally { const b = $("resetBtn"); if (b) b.disabled = false; }
+};
+
+// Handing the token to the game: a public https page may not open a WebSocket to the player's own machine (Chrome's
+// Local Network Access rules prompt or block), so the browser is sent to the launcher's loopback address instead,
+// where the server's /deliver page does the local handoff. The token travels in the fragment, which never leaves
+// the browser; the game's port in the query.
+// Android only: how the hand-over to the game went, as a row in the server's audit trail (kind "visit", detail
+// "/login/ handoff <outcome> v=<build> lna=<the browser's permission state>"). It rides on the public status call,
+// which records its ?page= text; nothing about the account or the token is sent.
+async function handoff(outcome) {
+  let lna = "";
+  for (const name of ["loopback-network", "local-network-access"]) {
+    try { lna = name.split("-")[0] + ":" + (await navigator.permissions.query({ name })).state; break; } catch (e) {}
+  }
+  try { fetch(api + "/api/status?page=" + encodeURIComponent(("/login/ handoff " + outcome + " v=" + (q.get("v") || "-") + " lna=" + (lna || "-")).slice(0, 80)), { keepalive: true }).catch(() => {}); } catch (e) {}
+}
+function deliver(token, what) {
+  if (typeof token !== "string" || token.split(".").length !== 3) {     // never hand the game anything but a sign-in token
+    say(T("The sign-in did not complete (the server sent no sign-in token). Please sign in again."), "err"); return;
+  }
+  if (mustUpdate) return;
+  if (!port) { say(what + " " + T("Now press Play on the game's title screen and sign in there."), "ok"); return; }
+  $("card").className = "card done"; $("card").innerHTML = "<h1>" + what + "</h1><p>" + T("Handing the sign-in to the game…") + "</p>";
+  // The Android game has no launcher, so nothing serves a /deliver page on the phone: this page talks to the game's
+  // own WebSocket on 127.0.0.1 itself (the browser may ask once to allow it). Sends the token as one text message.
+  if (android) {
+    // When the hand-over fails or hangs (the browser's "allow this site to reach apps on this device" question was
+    // refused or is still open, or Android closed the game while the browser was in front), the player is told what to
+    // do and can try again without signing in again; the outcome goes to the server's audit trail (handoff()).
+    const started = Date.now(); let sent = false, failed = false, timer = null;
+    const help = (title, why) => {
+      failed = true; clearTimeout(timer); title = T(title); why = T(why);
+      $("card").className = "card";
+      $("card").innerHTML = "<h1>" + title + "</h1><p>" + what + " " + why + "</p>" +
+        "<p>" + T("<b>1.</b> If the browser asks to let this site reach apps or devices on your phone, tap <b>Allow</b>. If you blocked it before: tap the icon left of the address bar, open <b>Permissions</b>, allow it (or reset the permissions), then tap Try again.") + "</p>" +
+        "<p>" + T("<b>2.</b> The game must stay open behind the browser. If it shows its title screen again when you go back, close other apps, press <b>Play</b> in the game and come back here.") + "</p>" +
+        '<button class="primary" id="retry" type="button">' + T("Try again") + '</button>';
+      $("retry").onclick = () => deliver(token, what);
+    };
+    try {
+      const ws = new WebSocket("ws://127.0.0.1:" + encodeURIComponent(port));
+      ws.onopen = () => {
+        ws.send(token); sent = true; clearTimeout(timer); setTimeout(() => ws.close(), 500);
+        handoff((failed ? "sent-late " : "sent ") + (Date.now() - started) + "ms");
+        // back to the game by itself; the button is for a browser that wants a tap before it opens another app
+        $("card").className = "card done";
+        $("card").innerHTML = "<h1>" + what + '</h1><p>' + T("Returning to the game…") + '</p><a class="button primary" href="' + RETURN_TO_GAME + '">' + T("Return to the game") + '</a>';
+        setTimeout(() => { location.href = RETURN_TO_GAME; }, 400);
+      };
+      ws.onerror = () => {
+        if (sent) return;
+        handoff("error " + (Date.now() - started) + "ms");
+        help("The game did not answer", "But this page could not reach the game on your phone.");
+      };
+      // No answer either way: usually the browser's question is still open (or was dismissed). The socket is left
+      // alone, so an Allow after this still completes the sign-in.
+      timer = setTimeout(() => {
+        if (sent || failed) return;
+        handoff("timeout");
+        help("Waiting for the game", "The game has not answered yet.");
+      }, 8000);
+    } catch (e) {
+      handoff("exception " + String(e).slice(0, 30));
+      help("The game did not answer", "But this page could not reach the game on your phone.");
+    }
+    return;
+  }
+  location.replace("http://127.0.0.1:5005/deliver?port=" + encodeURIComponent(port) + "#" + encodeURIComponent(token));
+}
+
+// "Keep me signed in on this device": after a sign-in with the box ticked the server also sends a 30-day REMEMBER
+// token, which this page keeps in the browser's storage for this site (the password itself is never stored). The
+// next time the game opens this page, the token is traded at /api/remember for a fresh sign-in token and handed to
+// the game without typing anything; "Use a different account" (or signing in with the box unticked) forgets it.
+const KEEP_KEY = "hwo_remember"; let autoTimer = null;
+function stored() { try { const v = JSON.parse(localStorage.getItem(KEEP_KEY) || "null"); return v && typeof v.t === "string" ? v : null; } catch (e) { return null; } }
+function forget() { try { localStorage.removeItem(KEEP_KEY); } catch (e) {} }
+function keepOrForget(answer, email) {
+  if (!$("keep").checked) { forget(); return; }
+  try { if (answer && answer.remember) localStorage.setItem(KEEP_KEY, JSON.stringify({ t: answer.remember, e: String(email).trim().toLowerCase() })); } catch (e) {}
+}
+function showForm(text, email) {
+  $("remembered").hidden = true; $("form").hidden = false; $("googleWrap").hidden = !googleShown;
+  if (email) $("email").value = email;
+  say(text || "", text ? "err" : "");
+}
+async function autoSignIn(saved) {
+  if (await updateGate) return;
+  try {
+    const j = await post("/api/remember", { remember: saved.t });
+    if (j.token) {
+      try { if (j.remember) localStorage.setItem(KEEP_KEY, JSON.stringify({ t: j.remember, e: j.email || saved.e })); } catch (e) {}
+      deliver(j.token, T("Signed in.")); return;
+    }
+    if (j.forget) forget();
+    showForm(T(j.error || "Please sign in again."), saved.e);
+  } catch (err) { showForm(T("Could not reach the game server: {0}", err), saved.e); }      // the token is kept: it may work next time
+}
+const saved = stored();
+if (saved) {
+  $("form").hidden = true; $("remembered").hidden = false;
+  if (port) {
+    $("rememberedText").textContent = T("Signing in as {0}…", saved.e);
+    autoTimer = setTimeout(() => autoSignIn(saved), 1500);                              // a moment to choose another account
+    $("switchBtn").onclick = () => { clearTimeout(autoTimer); forget(); showForm("", ""); };
+  } else {
+    $("rememberedText").textContent = T("This device stays signed in as {0}. Press the sign-in button on the game's title screen to play.", saved.e);
+    $("switchBtn").textContent = T("Sign out on this device");
+    $("switchBtn").onclick = () => { forget(); showForm("", ""); };
+  }
+}
+
+// Server settings: Google Identity Services with the server's client id, and the captcha provider + site key.
+let googleShown = false;
+fetch(api + "/api/config?page=" + encodeURIComponent(location.pathname)).then(r => r.json()).then(cfg => {
+  if (cfg.captcha && cfg.captcha.site_key) {
+    captcha = cfg.captcha;
+    const s = document.createElement("script"); s.async = true; s.defer = true;
+    s.src = captcha.provider === "hcaptcha" ? "https://js.hcaptcha.com/1/api.js?render=explicit&onload=captchaReady"
+                                            : "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=captchaReady";
+    document.head.appendChild(s);
+  }
+  if (!cfg.google_client_id) return;
+  googleShown = true; $("googleWrap").hidden = $("form").hidden;      // not over the code step or the remembered-device panel
+  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: resp => deliver(resp.credential, T("Signed in with Google.")), ux_mode: "popup" });
+    google.accounts.id.renderButton($("google"), { theme: "filled_black", size: "large", text: "signin_with", width: 300, locale: (window.HW && HW.lang) || "en" });
+  };
+  document.head.appendChild(s);
+}).catch(() => { say(T("The game server cannot be reached right now. Please try again in a little while."), "err"); });
+</script>
+</body>
+</html>

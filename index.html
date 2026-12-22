@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="assets/i18n.js?v=2"></script>
+<meta name="description" content="Heartwood Online Forever is an independent Heartwood Online fan rebuild, now in open beta. Download the game for Windows or Android, create an account, and join the Discord to chat, give suggestions, and report bugs.">
+<meta name="theme-color" content="#07170f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Heartwood Online Forever — Open Beta">
+<meta property="og:description" content="Heartwood Online Forever is an independent Heartwood Online fan rebuild, now in open beta. Download the game for Windows or Android, create an account, and join the Discord to chat, give suggestions, and report bugs.">
+<meta property="og:url" content="https://www.heartwoodonlineforever.com/">
+<meta property="og:image" content="https://www.heartwoodonlineforever.com/assets/title-development.png">
+<meta property="og:image:alt" content="Heartwood Online Forever title screen">
+<meta name="twitter:image" content="https://www.heartwoodonlineforever.com/assets/title-development.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Heartwood Online Forever">
+<meta name="twitter:description" content="Heartwood Online Forever is an independent Heartwood Online fan rebuild, now in open beta. Download the game for Windows or Android, create an account, and join the Discord to chat, give suggestions, and report bugs.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.heartwoodonlineforever.com/">
+<title>Heartwood Online Forever</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Layout: a dark forest-and-gold world; one centered column, wide bands, the heart-tree mark as the hero. Single dark theme by design. */
+:root{
+  --bg:#07170f;
+  --bg-2:#0d2419;
+  --bg-3:#143324;
+  --fg:#efe9d8;
+  --fg-muted:#b7c2b4;
+  --gold:#e2b64a;
+  --gold-2:#ffe49a;
+  --gold-dim:#9c7420;
+  --leaf:#4fc46d;
+  --line:rgba(226,182,74,.28);
+  --font-display:'Cinzel',Georgia,'Times New Roman',serif;
+  --font-body:'Alegreya',Georgia,'Times New Roman',serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:19px;line-height:1.6;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(79,196,109,.14),transparent 60%);}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--gold-2)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:700;color:var(--gold-2)}
+p{margin:0}
+.eyebrow{font-family:var(--font-display);font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(7,23,15,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--gold-2);font-family:var(--font-display);font-weight:700;font-size:1rem;letter-spacing:.06em}
+.brand svg{width:40px;height:40px;flex:none}
+.nav ul{list-style:none;display:flex;gap:22px;margin:0;padding:0;flex-wrap:wrap}
+.nav ul a{text-decoration:none;color:var(--fg-muted);font-family:var(--font-display);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+.nav ul a:hover{color:var(--gold-2)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:6px;text-decoration:none;font-family:var(--font-display);font-weight:700;letter-spacing:.08em;font-size:.95rem;border:2px solid var(--gold);transition:transform .15s ease,box-shadow .15s ease}
+.btn-gold{background:linear-gradient(180deg,var(--gold-2),var(--gold) 55%,var(--gold-dim));color:#1b1200;box-shadow:0 6px 24px rgba(226,182,74,.3)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(226,182,74,.45)}
+.btn-ghost{background:transparent;color:var(--gold-2)}
+.btn-ghost:hover{background:rgba(226,182,74,.1)}
+.btn svg{width:22px;height:22px;fill:currentColor}
+
+/* hero */
+.hero{padding-block:56px 72px;text-align:center}
+.hero .mark{width:min(260px,60vw);height:auto;margin:0 auto 24px;display:block;filter:drop-shadow(0 0 40px rgba(79,196,109,.35))}
+.hero h1{font-size:clamp(2.2rem,7vw,4.6rem);font-weight:900;color:var(--gold-2);letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.hero h1 span{display:block;font-size:.42em;font-weight:500;letter-spacing:.3em;color:var(--gold);margin-top:10px}
+.hero .lede{max-width:40ch;margin:24px auto 0;font-size:1.3rem;color:var(--fg)}
+.hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.status{display:inline-flex;align-items:center;gap:10px;margin-top:28px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-family:var(--font-display);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-muted)}
+.status i{width:10px;height:10px;border-radius:50%;background:var(--leaf);box-shadow:0 0 12px var(--leaf);animation:pulse 2s infinite}
+.status.checking i{background:var(--fg-muted);box-shadow:none;animation:none}
+.status.offline i{background:var(--warn);box-shadow:0 0 12px var(--warn);animation:none}
+.status+.status{margin-left:10px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* bands */
+.band{padding-block:72px;border-top:1px solid var(--line)}
+.band-alt{background:var(--bg-2)}
+.band .wrap{display:grid;gap:28px}
+.story{grid-template-columns:1fr;max-width:860px}
+.story p{font-size:1.15rem;max-width:62ch}
+.story .quote{font-family:var(--font-display);font-size:clamp(1.2rem,2.6vw,1.6rem);color:var(--gold-2);border-left:4px solid var(--gold);padding-left:20px;line-height:1.4;max-width:30ch}
+.sig{color:var(--fg-muted);font-style:italic}
+
+/* features */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:var(--bg-3);border:1px solid var(--line);border-radius:10px;padding:26px 24px;display:grid;gap:12px;min-width:0;align-content:start}
+.card h3{font-size:1.05rem;color:var(--gold-2);letter-spacing:.04em}
+.card p{color:var(--fg-muted);font-size:1rem}
+.card svg{width:36px;height:36px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* roadmap */
+.road{display:grid;max-width:760px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:18px;padding-block:22px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-family:var(--font-display);font-size:.75rem;color:var(--gold);margin-top:3px}
+.step.now .dot{background:var(--leaf);border-color:var(--leaf);color:#06240f;box-shadow:0 0 16px rgba(79,196,109,.6)}
+.step.done .dot{background:var(--gold);color:#1b1200}
+.step h3{font-size:1.1rem;color:var(--fg)}
+.step p{color:var(--fg-muted);font-size:1rem}
+.step .tag{font-family:var(--font-display);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--leaf);margin-left:10px}
+
+/* join */
+.join{text-align:center;background:radial-gradient(ellipse 70% 80% at 50% 100%,rgba(226,182,74,.14),transparent 70%),var(--bg-2)}
+.join .wrap{justify-items:center;max-width:760px}
+.join p{max-width:48ch;font-size:1.2rem}
+.join h2{font-size:clamp(1.8rem,4.5vw,3rem)}
+
+/* footer */
+footer{padding-block:34px;border-top:1px solid var(--line);color:var(--fg-muted);font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+footer small{display:block;max-width:60ch}
+
+@media (prefers-reduced-motion:reduce){.status i{animation:none}.btn,a.card-link{transition:none}html{scroll-behavior:auto}}
+@media (max-width:520px){body{font-size:17px}.hero{padding-block:36px 56px}.band{padding-block:56px}}
+
+section[id],header[id]{scroll-margin-top:100px}
+.skip-link{position:absolute;left:16px;top:-100px;z-index:20;background:var(--gold-2);color:var(--bg);padding:10px 16px}
+.skip-link:focus{top:12px}
+.project-note{max-width:64ch;margin:20px auto 0;color:var(--fg-muted);font-size:1rem}
+.status{max-width:100%;text-align:center;letter-spacing:.07em;flex-wrap:wrap;justify-content:center}
+a.card-link{text-decoration:none;color:inherit;transition:transform .15s ease,border-color .15s ease}
+a.card-link:hover{transform:translateY(-3px);border-color:var(--gold)}
+.card .more{font-family:var(--font-display);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);margin-top:4px}
+.gallery-note{color:var(--fg-muted);max-width:65ch}
+.brand{min-width:0}.brand svg{flex-shrink:0}
+@media(max-width:640px){.brand{font-size:.8rem;letter-spacing:.02em}.nav ul{gap:12px}.nav ul a{font-size:.7rem}.nav .wrap{justify-content:center}.btn{max-width:100%;justify-content:center}.step h3{line-height:1.5}.step .tag{display:inline-block}.hero h1{overflow-wrap:anywhere}}
+.nav ul{margin-left:auto}
+.nav-status{display:inline-flex;align-items:center;gap:8px;flex:none;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-family:var(--font-display);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-muted);white-space:nowrap}
+.nav-status b{font-weight:inherit}
+.nav-status i{width:8px;height:8px;border-radius:50%;background:var(--fg-muted)}
+.nav-status.online i{background:var(--leaf);box-shadow:0 0 10px var(--leaf)}
+.nav-status.offline i{background:#ff9c8a;box-shadow:0 0 10px #ff9c8a}
+.nav-right{display:flex;align-items:center;gap:12px;flex:none}
+.nav-play{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:11px 24px;border-radius:8px;border:2px solid var(--gold-2);background:linear-gradient(180deg,#fff3c4,var(--gold) 50%,var(--gold-dim));color:#1b1200;text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:1.05rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;box-shadow:0 0 0 0 rgba(255,228,154,.7),0 6px 22px rgba(226,182,74,.5);animation:play-glow 1.8s ease-out infinite;transition:transform .15s ease}
+.nav-play svg{width:18px;height:18px;fill:currentColor;flex:none}
+.nav-play::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:play-sheen 2.8s ease-in-out infinite}
+.nav-play:hover{transform:translateY(-2px) scale(1.05)}
+@keyframes play-glow{0%{box-shadow:0 0 0 0 rgba(255,228,154,.75),0 6px 22px rgba(226,182,74,.5)}70%,100%{box-shadow:0 0 0 16px rgba(255,228,154,0),0 6px 22px rgba(226,182,74,.5)}}
+@keyframes play-sheen{0%,55%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.nav-play,.nav-play::after{animation:none}.nav-play{transition:none}}
+.nav .wrap{max-width:1440px}
+@media (max-width:1400px){.nav .wrap{justify-content:space-between}.nav-right{order:2;margin-left:auto}.nav ul{order:3;flex-basis:100%;margin-left:0;justify-content:center}}
+@media (max-width:640px){.nav .wrap{justify-content:space-between}.nav-status .w{display:none}.nav-status{padding:4px 10px}.nav-right{gap:8px}.nav-play{padding:9px 16px;font-size:.9rem}}
+@media (max-width:520px){.brand{font-size:0;gap:0}}
+/* One row from 1341px up, at the same text sizes, in every language (measured in Indonesian, the widest): the
+   brand's words only where they fit (from 1701px), the word "Server" from 1401px. Below 1341px the two rows above. */
+@media (min-width:1341px){
+  .nav .wrap{max-width:none;flex-wrap:nowrap;justify-content:space-between}
+  .brand{white-space:nowrap}
+  .nav ul{order:0;flex-basis:auto;margin-left:auto;justify-content:flex-end}
+  .nav ul a{white-space:nowrap}
+  .nav-right{order:0;margin-left:0}
+}
+@media (min-width:1341px) and (max-width:1400px){.nav-status .w{display:none}}
+@media (min-width:1341px) and (max-width:1700px){.brand{font-size:0;gap:0}}
+/* Wide screens: larger links where the whole row still fits (measured in Indonesian, the widest). */
+@media (min-width:1790px){.nav ul{gap:24px}.nav ul a{font-size:.9rem}}
+@media (min-width:1900px){.nav ul{gap:28px}.nav ul a{font-size:1rem}}
+/* Phones: the logo, the Play button, the status and the language in one row, whatever the language ("Main sekarang"
+   is wider than "Play now"): the button keeps its text size and loses some padding; on the narrowest only the
+   status light shows, its word stays for screen readers. Up to 900px the logo stands without the brand's words. */
+@media (max-width:640px){.nav .wrap{gap:8px 10px}.nav-right{gap:8px}.nav-play{padding:9px 12px;letter-spacing:.06em;gap:7px}}
+@media (max-width:420px){.nav-status{position:relative;padding:6px;gap:0}.nav-status>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:900px){.brand{font-size:0;gap:0}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#story">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#1f4d3a"/><stop offset="60%" stop-color="#0f2e22"/><stop offset="100%" stop-color="#07170f"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe49a"/><stop offset="50%" stop-color="#e2b64a"/><stop offset="100%" stop-color="#a8761c"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8fe07a"/><stop offset="55%" stop-color="#3fa85a"/><stop offset="100%" stop-color="#1f6b3a"/></linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6b3f1d"/><stop offset="50%" stop-color="#a36a33"/><stop offset="100%" stop-color="#5a3316"/></linearGradient>
+    <symbol id="mark" viewBox="0 0 512 512">
+      <circle cx="256" cy="256" r="256" fill="url(#bg)"/>
+      <circle cx="256" cy="256" r="238" fill="none" stroke="url(#gold)" stroke-width="10"/>
+      <circle cx="256" cy="256" r="224" fill="none" stroke="#e2b64a" stroke-width="2" opacity="0.6"/>
+      <g transform="translate(256 256) scale(1.28) translate(-256 -256)">
+        <circle cx="256" cy="215" r="105" fill="#6fdc8c" opacity="0.18"/>
+        <path d="M 256 392 C 230 392, 196 372, 196 350 C 196 328, 230 328, 256 350 C 282 372, 316 372, 316 350 C 316 328, 282 328, 256 350 C 230 372, 196 372, 196 350" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 236 352 C 240 320, 244 300, 246 262 L 266 262 C 268 300, 272 320, 276 352 Z" fill="url(#trunk)"/>
+        <path d="M 248 275 C 230 262, 214 250, 206 232" fill="none" stroke="#7a4a22" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 264 275 C 282 262, 298 250, 306 232" fill="none" stroke="#7a4a22" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 256 266 L 256 228" fill="none" stroke="#7a4a22" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 256 290 C 200 250, 150 220, 150 170 C 150 135, 178 115, 208 118 C 232 120, 248 136, 256 152 C 264 136, 280 120, 304 118 C 334 115, 362 135, 362 170 C 362 220, 312 250, 256 290 Z" fill="url(#leaf)" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M 186 150 C 196 134, 214 128, 228 132" fill="none" stroke="#c8ffb0" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="300" cy="200" r="7" fill="#d6ffc2" opacity="0.7"/><circle cx="214" cy="212" r="5" fill="#d6ffc2" opacity="0.6"/><circle cx="270" cy="160" r="4" fill="#ffffff" opacity="0.6"/>
+      </g>
+      <g fill="#ffe49a" opacity="0.9"><circle cx="150" cy="120" r="3"/><circle cx="372" cy="128" r="3"/><circle cx="140" cy="300" r="2.5"/><circle cx="378" cy="296" r="2.5"/></g>
+    </symbol>
+    <symbol id="discord" viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a18 18 0 0 1 4.3 2.2 16 16 0 0 0-5-1.6 16.5 16.5 0 0 0-5 0 16 16 0 0 0-5 1.6 18 18 0 0 1 4.3-2.2L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9 .1 13.5.3 18a20 20 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 11.8 0l.5.4a12.7 12.7 0 0 1-2 1l1.3 2a20 20 0 0 0 6-3c.4-5.2-.8-9.7-3.4-13.6ZM8.5 15.3c-1.2 0-2.1-1.1-2.1-2.4s1-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Zm7 0c-1.2 0-2.1-1.1-2.1-2.4s1-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Z"/></symbol>
+  </defs>
+</svg>
+
+<nav class="nav" aria-label="Main navigation">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg><use href="#mark"/></svg>HEARTWOOD ONLINE FOREVER</a>
+    <ul>
+      <li><a href="#story">The Story</a></li>
+      <li><a href="#features">In the Beta</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#community">Community</a></li>
+      <li><a href="ranking.html">Ranking</a></li>
+      <li><a href="donate.html">Donate</a></li>
+      <li><a href="register.html">Create account</a></li>
+    </ul>
+    <div class="nav-right">
+      <a class="nav-play" href="play.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg>Play now</a>
+      <span class="nav-status checking" id="server-status" role="status" hidden><i></i><span><span class="w">Server </span><b>checking…</b></span></span>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap" id="top">
+  <svg class="mark" viewBox="0 0 512 512" role="img" aria-label="Heartwood Online Forever logo"><use href="#mark"/></svg>
+  <h1>HEARTWOOD<span>ONLINE FOREVER</span></h1>
+  <p class="lede">The gates are open. An independent fan rebuild of Heartwood Online, now in open beta: download the game, create an account, and explore, gather, craft, and adventure together.</p>
+  <div class="cta">
+    <a class="btn btn-gold" href="play.html" id="download">Download now</a>
+    <a class="btn btn-ghost" href="register.html">Create account</a>
+    <a class="btn btn-ghost" href="https://discord.gg/Rq7QcPcF7S" target="_blank" rel="noopener"><svg><use href="#discord"/></svg>Join the Discord</a>
+  </div>
+  <div class="status"><i></i>Open beta · Windows 10 / 11 · Android</div>
+  <p class="project-note">It is a beta, so expect rough edges. Found one? Tell us in Discord and it goes on the list.</p>
+</header>
+
+<section class="band" id="story">
+  <div class="wrap story">
+    <p class="eyebrow">Why we're here</p>
+    <h2>A world worth returning to.</h2>
+    <p>Heartwood Online Forever began with an appreciation for Heartwood's world and the friendships built there. This independent fan project gives that community a place to gather again.</p>
+    <p>The open beta covers the essentials: accounts, characters, exploration, combat, gathering, crafting, and playing together. The server is live, and the rebuild continues in the open, with fixes shipped as players find problems.</p>
+    <p class="quote">Built from a love of the world. Shaped by the people who play it.</p>
+    <p>The aim is a reliable, welcoming experience, developed at a sustainable pace. Player feedback sets the priorities, so if you want something changed, added, or fixed, say so in Discord. Features, scope, and plans may still change as the beta goes on.</p>
+    <p class="sig">— Founder, Heartwood Online Forever</p>
+  </div>
+</section>
+
+<section class="band band-alt" id="features">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">In the beta</p>
+      <h2>Familiar adventures. Open to everyone.</h2>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg>
+        <h3>The world you remember</h3>
+        <p>Walk the familiar places, talk to the townsfolk, and head out into the wild. The world is open to play now; some corners are still being polished.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>
+        <h3>Core systems, live</h3>
+        <p>Combat, inventory, quests, gathering, crafting, and multiplayer are in and playable. Rough edges get smoothed as reports come in.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+        <h3>Play together</h3>
+        <p>Everyone plays on one shared server. Meet other players in town, group up, trade, and form a guild. The out-of-game chat lives in Discord.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-4.4A8.4 8.4 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 9 8.4z"/></svg>
+        <h3>Your feedback shapes it</h3>
+        <p>Suggestions and bug reports from the beta decide what gets built and fixed next. Post them in Discord, and watch them land in the patch notes.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <h3>Open communication</h3>
+        <p>Patch notes, downtime, and changes to the plan are announced in Discord first. There is no fixed update schedule; updates land when they are ready.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"/></svg>
+        <h3>Free to play</h3>
+        <p>The game is free. There is nothing to buy to download it, create an account, or play.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="roadmap">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Roadmap</p>
+      <h2>Where we are, and what's next.</h2>
+    </div>
+    <div class="road">
+      <div class="step done">
+        <div class="dot">✓</div>
+        <div><h3>The decision</h3><p>The fan project begins, with local development and the first server systems brought online.</p></div>
+      </div>
+      <div class="step done">
+        <div class="dot">✓</div>
+        <div><h3>Rebuild and private testing</h3><p>Core systems restored, tested, and fixed behind closed doors until they were ready for players.</p></div>
+      </div>
+      <div class="step now">
+        <div class="dot">●</div>
+        <div><h3>Open beta<span class="tag">Now</span></h3><p>The beta is open: download the game, create an account with your email or Google, and play. Expect rough edges; report them in Discord and they go on the fix list.</p></div>
+      </div>
+      <div class="step">
+        <div class="dot">4</div>
+        <div><h3>Full launch</h3><p>A wider release is the next milestone, informed by stability during the beta and by what players ask for.</p></div>
+      </div>
+      <div class="step">
+        <div class="dot">5</div>
+        <div><h3>Future content</h3><p>New quests, items, areas, and events as development capacity allows. These are goals, not release commitments; your suggestions help pick which come first.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-alt" id="community">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Community</p>
+      <h2>Join the Discord. It's where everything happens.</h2>
+      <p class="gallery-note">News, patch notes, and playtests are posted in Discord first. It is also the one place to reach the people building the game.</p>
+    </div>
+    <div class="grid">
+      <a class="card card-link" href="https://discord.gg/Rq7QcPcF7S" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-4.4A8.4 8.4 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 9 8.4z"/></svg>
+        <h3>Chat with players</h3>
+        <p>Say hello, find people to play with, share screenshots, and swap tips. Old guildmates are probably already there.</p>
+        <span class="more">Open Discord →</span>
+      </a>
+      <a class="card card-link" href="https://discord.gg/Rq7QcPcF7S" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+        <h3>Give suggestions</h3>
+        <p>Want a feature back, a system changed, or something new? Post the idea. Suggestions from the beta set the order of what gets built.</p>
+        <span class="more">Share an idea →</span>
+      </a>
+      <a class="card card-link" href="https://discord.gg/Rq7QcPcF7S" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M8 2l1.9 1.9M16 2l-1.9 1.9M9 7V6a3 3 0 0 1 6 0v1M6 13H2M22 13h-4M4 19l3-2M20 19l-3-2M12 20a6 6 0 0 1-6-6v-3a6 6 0 0 1 12 0v3a6 6 0 0 1-6 6zM12 11v9"/></svg>
+        <h3>Report bugs</h3>
+        <p>Something broke, got stuck, or looked wrong? Post what happened, what you expected, and a screenshot if you have one. Every report is read.</p>
+        <span class="more">Report a bug →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band join" id="join">
+  <div class="wrap">
+    <p class="eyebrow">Play now</p>
+    <h2>Heartwood is open again.</h2>
+    <p>Download the game, create an account, and come find us in Discord to chat, make suggestions, and report what breaks.</p>
+    <a class="btn btn-gold" href="play.html">Download now</a>
+    <a class="btn btn-ghost" href="register.html">Create account</a>
+    <a class="btn btn-ghost" href="https://discord.gg/Rq7QcPcF7S" target="_blank" rel="noopener"><svg><use href="#discord"/></svg>Join the Discord</a>
+    <p class="sig">Come say hello. Help shape what comes next.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Heartwood Online Forever · <a href="https://discord.gg/Rq7QcPcF7S" target="_blank" rel="noopener">Discord</a></div>
+  </div>
+</footer>
+
+<script>window.HW && HW.apply()</script>
+<script src="assets/config.js"></script>
+<script src="assets/status.js"></script>
+</body>
+</html>
