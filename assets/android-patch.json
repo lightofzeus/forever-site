@@ -17,6 +17,12 @@
    "url": "https://www.heartwoodonlineforever.com/assets/hwo-patch-b93ea42f-5.zip",
    "size": 20701575,
    "sha256": "01be93ba0d837278d9683739d9d1027d9df102236af8a3ccfe6a86c3ae01fa48"
+  },
+  "5fa1ec86-e7e4-2df1-6aeb-f7f5afc54b92": {
+   "patch": 1,
+   "url": "https://www.heartwoodonlineforever.com/assets/hwo-patch-5fa1ec86-1.zip",
+   "size": 20211,
+   "sha256": "d338588939ece8f3b370ff5f07826dda648b760fccd0fef99d45387c07b0ab1f"
   }
  }
 }
