@@ -90,6 +90,24 @@ p{margin:0}
 .story .quote{font-family:var(--font-display);font-size:clamp(1.2rem,2.6vw,1.6rem);color:var(--gold-2);border-left:4px solid var(--gold);padding-left:20px;line-height:1.4;max-width:30ch}
 .sig{color:var(--fg-muted);font-style:italic}
 
+/* screenshots: a grid of small pictures; a click opens the large one in a <dialog> */
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shots a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;transition:transform .15s ease,border-color .15s ease}
+.shots a:hover{transform:translateY(-3px);border-color:var(--gold)}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.shot-view{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(3,10,6,.95);color:var(--fg)}
+.shot-view[open]{display:grid;place-items:center}
+.shot-view figure{margin:0;display:grid;gap:12px;justify-items:center}
+.shot-view img{display:block;max-width:94vw;max-height:80vh;width:auto;height:auto;border-radius:8px}
+.shot-view figcaption{color:var(--fg-muted);text-align:center;padding-inline:16px}
+.shot-view button{position:absolute;display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;background:rgba(7,23,15,.85);color:var(--gold-2);cursor:pointer;padding:0}
+.shot-view button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.shot-view .x{top:max(14px,env(safe-area-inset-top,0px));right:14px}
+.shot-view .prev{left:14px;top:calc(50% - 24px)}
+.shot-view .next{right:14px;top:calc(50% - 24px)}
+@media (max-width:760px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shot-view .prev,.shot-view .next{top:auto;bottom:24px}}
+@media (prefers-reduced-motion:reduce){.shots a{transition:none}}
+
 /* features */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
 .card{background:var(--bg-3);border:1px solid var(--line);border-radius:10px;padding:26px 24px;display:grid;gap:12px;min-width:0;align-content:start}
@@ -235,6 +253,35 @@ a.card-link:hover{transform:translateY(-3px);border-color:var(--gold)}
   <p class="project-note">It is a beta, so expect rough edges. Found one? Tell us in Discord and it goes on the list.</p>
 </header>
 
+<section class="band band-alt" id="screenshots">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Screenshots</p>
+      <h2>A look at the world.</h2>
+    </div>
+    <div class="shots">
+      <a href="assets/screenshots/cave-entrance.webp"><img src="assets/screenshots/cave-entrance-small.webp" width="720" height="405" loading="lazy" alt="The cave mouth in Stone Glade"></a>
+      <a href="assets/screenshots/oakwood-town.webp"><img src="assets/screenshots/oakwood-town-small.webp" width="720" height="405" loading="lazy" alt="The town square and the forge"></a>
+      <a href="assets/screenshots/fishing-at-the-lake.webp"><img src="assets/screenshots/fishing-at-the-lake-small.webp" width="720" height="405" loading="lazy" alt="Fishing at the lake"></a>
+      <a href="assets/screenshots/overseer-boss.webp"><img src="assets/screenshots/overseer-boss-small.webp" width="720" height="405" loading="lazy" alt="A group fights the Overseer"></a>
+      <a href="assets/screenshots/mounts-in-autumn.webp"><img src="assets/screenshots/mounts-in-autumn-small.webp" width="720" height="405" loading="lazy" alt="Riding mounts through the autumn trees"></a>
+      <a href="assets/screenshots/spectral-abyss-fight.webp"><img src="assets/screenshots/spectral-abyss-fight-small.webp" width="720" height="405" loading="lazy" alt="Fighting in The Spectral Abyss"></a>
+      <a href="assets/screenshots/market-and-bank.webp"><img src="assets/screenshots/market-and-bank-small.webp" width="720" height="405" loading="lazy" alt="The market and the bank"></a>
+      <a href="assets/screenshots/canis-boss.webp"><img src="assets/screenshots/canis-boss-small.webp" width="720" height="405" loading="lazy" alt="A group fights Canis"></a>
+      <a href="assets/screenshots/silk-worm-fight.webp"><img src="assets/screenshots/silk-worm-fight-small.webp" width="720" height="405" loading="lazy" alt="Fighting Silk Worms"></a>
+      <a href="assets/screenshots/forge.webp"><img src="assets/screenshots/forge-small.webp" width="720" height="405" loading="lazy" alt="At the forge in town"></a>
+      <a href="assets/screenshots/skeleton-mine-fight.webp"><img src="assets/screenshots/skeleton-mine-fight-small.webp" width="720" height="405" loading="lazy" alt="Fighting skeletons underground"></a>
+      <a href="assets/screenshots/stone-jaw-boss.webp"><img src="assets/screenshots/stone-jaw-boss-small.webp" width="720" height="405" loading="lazy" alt="A group fights Stone Jaw"></a>
+    </div>
+  </div>
+  <dialog class="shot-view" id="shot-view" aria-label="Screenshots">
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <button type="button" class="prev" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="next" aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </dialog>
+</section>
+
 <section class="band" id="story">
   <div class="wrap story">
     <p class="eyebrow">Why we're here</p>
@@ -368,6 +415,30 @@ a.card-link:hover{transform:translateY(-3px);border-color:var(--gold)}
 </footer>
 
 <script>window.HW && HW.apply()</script>
+<script>
+// Screenshots: open the large picture over the page. Without this script the links open the picture itself.
+(() => {
+  const view = document.getElementById("shot-view"), links = Array.from(document.querySelectorAll(".shots a"));
+  if (!view || !view.showModal) return;
+  const img = view.querySelector("img"), words = view.querySelector("figcaption");
+  let at = 0;
+  const show = (n) => {
+    at = (n + links.length) % links.length;
+    img.src = links[at].href;
+    img.alt = words.textContent = links[at].querySelector("img").alt;
+  };
+  links.forEach((a, n) => a.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); show(n); view.showModal();
+  }));
+  view.querySelector(".prev").addEventListener("click", () => show(at - 1));
+  view.querySelector(".next").addEventListener("click", () => show(at + 1));
+  view.querySelector(".x").addEventListener("click", () => view.close());
+  view.addEventListener("click", (e) => { if (e.target === view) view.close(); });
+  view.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+  view.addEventListener("close", () => img.removeAttribute("src"));
+})();
+</script>
 <script src="assets/config.js"></script>
 <script src="assets/status.js?v=2"></script>
 </body>
